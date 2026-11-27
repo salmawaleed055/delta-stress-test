@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10223a">
+<title>Delta Seed Fund · Stress Test</title>
+<meta name="description" content="Break our assumptions and watch 20,000 simulated Delta Seed Fund portfolios re-run live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#10223a;--navy2:#1a3352;--sky:#4fb3e8;--ice:#eaf4fb;--ink:#10223a;--mut:#5b6c80;--line:#dbe6ef;--hot:#ff7a1a;--ok:#16a06b;--bg:#f6f9fc;--card:#ffffff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Outfit,system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
+.brand{font:600 13px Inter,sans-serif;color:#9fd3f2;margin:0 0 6px}
+h1{font-size:28px;line-height:1.1;margin:0 0 8px;font-weight:700}
+.sub{margin:0;color:#c9d8e6;font-size:15px}
+.hero{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px 0 14px;box-shadow:0 8px 20px rgba(16,34,58,.18)}
+.big{display:flex;align-items:flex-end;gap:14px}
+.big .num{font-size:64px;line-height:.9;font-weight:700;color:#fff;transition:color .2s}
+.big .num.bad{color:#ffb27a}
+.big .lab{font-size:14px;color:#c9d8e6;padding-bottom:6px}
+.big .lab b{display:block;color:#fff;font-size:16px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{background:var(--navy2);border-radius:12px;padding:8px 10px}
+.chip .num{font-size:22px;font-weight:700;display:block}
+.chip small{font-size:12px;color:#b7c8d8;line-height:1.25;display:block}
+.chip .num.bad{color:#ffb27a}
+.d{font-size:12px;font-weight:600}
+.up{color:#6fe0ad}.dn{color:#ffb27a}
+section{padding:18px 0 4px}
+h2{font-size:20px;margin:0 0 10px;font-weight:600}
+.card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(16,34,58,.06),0 0 0 1px var(--line)}
+.fig{position:relative;height:200px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.presets{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 8px;margin:0 -16px;scrollbar-width:none}
+.presets::-webkit-scrollbar{display:none}
+.presets button{flex:none;scroll-snap-align:start;font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.presets button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ctl{padding:12px 0;border-bottom:1px solid var(--line)}
+.ctl:last-child{border-bottom:0}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;font-size:15px}
+.ctl label b{font-family:Outfit,sans-serif;font-size:18px;color:var(--navy);white-space:nowrap}
+.ctl p{margin:2px 0 4px;color:var(--mut);font-size:13px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--navy);margin-top:-11px;box-shadow:0 0 0 4px #fff,0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--navy)}
+.tog{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tog:last-child{border-bottom:0}
+.tog>span:first-child{flex:1;font-size:15px;font-weight:600}
+.tog em{display:block;font-style:normal;color:var(--mut);font-size:13px;font-weight:400}
+.sw{position:relative;flex:none;width:52px;height:32px}
+.sw input{position:absolute;opacity:0;inset:0;margin:0}
+.sw i{position:absolute;inset:0;border-radius:16px;background:var(--line);transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+i{background:var(--hot)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i,button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.say{background:var(--navy);color:#fff;border-radius:16px;padding:16px;font-size:16px;line-height:1.55}
+.say .k{font:600 12px Inter,sans-serif;color:#9fd3f2;display:block;margin-bottom:6px}
+.say b{font-family:Outfit,sans-serif;font-size:17px}
+.co{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.co:last-child{border-bottom:0}
+.co .n{font-weight:600}
+.co .v{font-family:Outfit,sans-serif;font-weight:700;font-size:18px;text-align:right;white-space:nowrap}
+.co .s{font-size:13px;color:var(--mut)}
+.co .m{font-size:13px;text-align:right;color:var(--ok);font-weight:600;white-space:nowrap}
+.co.off .v,.co.off .m{color:var(--hot)}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--ice);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--sky);border-radius:3px;transition:width .3s}
+.co:first-child .bar i{background:var(--ok)}
+footer{padding:20px 0 calc(28px + env(safe-area-inset-bottom));font-size:12px;color:var(--mut)}
+.reset{font:600 14px Inter,sans-serif;background:none;border:0;color:var(--navy);text-decoration:underline;min-height:44px;cursor:pointer;padding:0}
+@media(min-width:900px){.wrap{max-width:1100px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.big .num{font-size:72px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="brand">DELTA SEED FUND · THE DEALROOM 2026</p>
+  <h1 id="headline">Break our assumptions. The fund still holds.</h1>
+  <p class="sub">$785K in five startups, $215K in reserve. Every change re-runs 20,000 simulated funds to 2031.</p>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div class="big"><span class="num" id="kMed">2.4×</span><span class="lab"><b>Typical result</b>median fund, 2031 <span class="d" id="dMed"></span></span></div>
+  <div class="chips">
+    <div class="chip"><span class="num" id="kAvg">3.9×</span><small>average fund <span class="d" id="dAvg"></span></small></div>
+    <div class="chip"><span class="num" id="kLoss">27%</span><small>chance of &lt; $1M back <span class="d" id="dLoss"></span></small></div>
+    <div class="chip"><span class="num" id="kMax">$510K</span><small>most lost if all fail early</small></div>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <section>
+    <h2>Pick a scenario</h2>
+    <div class="presets" id="presets" role="group" aria-label="Scenarios"></div>
+  </section>
+
+  <div class="cols">
+  <div>
+  <section>
+    <div class="say" aria-live="polite"><span class="k">WHAT TO SAY</span><span id="say"></span></div>
+  </section>
+
+  <section>
+    <h2>Where 20,000 funds end up</h2>
+    <div class="card">
+      <div class="fig"><svg id="svg" role="img" aria-label="Histogram of simulated fund multiples"></svg></div>
+      <div class="legend"><span><i style="background:var(--hot)"></i>less than $1M back</span><span><i style="background:var(--sky)"></i>$1M or more back</span></div>
+    </div>
+  </section>
+  </div>
+
+  <div>
+  <section>
+    <h2>Or stress it yourself</h2>
+    <div class="card">
+      <div class="ctl"><label for="fail">Extra failure rate <b id="vFail"></b></label><p>Added to every company's 60–70% base failure rate</p><input type="range" id="fail" min="0" max="25" step="1" value="0"></div>
+      <div class="ctl"><label for="dil">Dilution before exit <b id="vDil"></b></label><p>How much of our stake later rounds take (base: 50%)</p><input type="range" id="dil" min="30" max="80" step="5" value="50"></div>
+      <div class="ctl"><label for="ex">Size of every exit <b id="vEx"></b></label><p>100% = our modest base exits</p><input type="range" id="ex" min="25" max="150" step="5" value="100"></div>
+      <label class="tog"><span>Half the chance of success<em>Every company's odds of a sale cut in half</em></span><span class="sw"><input type="checkbox" id="half"><i></i></span></label>
+      <label class="tog"><span>The FRA blocks IGNOT &amp; Blaze<em>$175K of tranches never sent</em></span><span class="sw"><input type="checkbox" id="fra"><i></i></span></label>
+      <label class="tog"><span>Modeeri fails outright<em>Our biggest bet goes to zero</em></span><span class="sw"><input type="checkbox" id="mod"><i></i></span></label>
+    </div>
+    <button class="reset" type="button" id="reset">Reset to our base case</button>
+  </section>
+
+  <section>
+    <h2>Each stake in 2031</h2>
+    <div class="card" id="cos"></div>
+  </section>
+  </div>
+  </div>
+</main>
+
+<footer><div class="wrap">Our own assumptions: per-company odds of failure, a modest sale and a great sale; our stake shrinks with dilution; the $215K reserve is counted at cost. Startup figures are founder-reported and unaudited. Built by Salma Elmarakby, Malik Gassar and Marina Nazeh for The DealRoom 2026.</div></footer>
+
+<script>
+{
+const CO=[
+ {n:'Modeeri',c:290,s:.10,pf:.60,b:40,pb:.32,u:250},
+ {n:'IGNOT',c:200,s:200/3500,pf:.65,b:50,pb:.28,u:300},
+ {n:'Finalyze',c:140,s:.05,pf:.65,b:30,pb:.28,u:200},
+ {n:'REE',c:80,s:80/2080,pf:.70,b:25,pb:.25,u:150},
+ {n:'Blaze',c:75,s:.03,pf:.70,b:30,pb:.25,u:150}];
+const B={fail:0,dil:50,ex:100,half:false,fra:false,mod:false};
+const PRE=[
+ ['Base case',{}],['Half the odds',{half:true}],['Failure +15 pts',{fail:15}],['Dilution 70%',{dil:70}],
+ ['Exits halved',{ex:50}],['FRA says no',{fra:true}],['Modeeri fails',{mod:true}],['All at once',{fail:15,dil:60,ex:50}]
+].map(([k,v])=>({k,v:{...B,...v}}));
+const $=id=>document.getElementById(id);
+const N=20000;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sim(p){
+  const r=rng(42),out=new Float64Array(N),keep=1-p.dil/100,em=p.ex/100,fa=p.fail/100;
+  for(let i=0;i<N;i++){
+    let t=215000;
+    for(const c of CO){
+      if(c.n==='Modeeri'&&p.mod)continue;
+      if(p.fra&&c.n==='Blaze'){t+=75000;continue}
+      if(p.fra&&c.n==='IGNOT'){t+=100000;continue}
+      let pb=c.pb,pu=1-c.pf-c.pb,pf=c.pf;
+      if(p.half){pb/=2;pu/=2;pf=1-pb-pu}
+      if(fa){const pf2=Math.min(.95,pf+fa),sc=(1-pf2)/(1-pf);pb*=sc;pu*=sc;pf=pf2}
+      const x=r(),ex=x<pf?0:x<pf+pb?c.b:c.u;
+      t+=ex*1e6*c.s*keep*em;
+    }
+    out[i]=t/1e6;
+  }
+  out.sort();let sum=0,loss=0;for(const v of out){sum+=v;if(v<1)loss++}
+  return{arr:out,med:out[N>>1],avg:sum/N,loss:loss/N};
+}
+const BASE=sim(B);let cur=null;
+const fmt=x=>x.toFixed(1)+'×';
+function delta(el,now,base,pct,higherBad){
+  const d=now-base;if(Math.abs(d)<(pct?.005:.05)){el.textContent='';el.className='d';return}
+  const bad=higherBad?d>0:d<0;
+  el.textContent=(d>0?'▲':'▼')+(pct?Math.abs(d*100).toFixed(0)+'pt':Math.abs(d).toFixed(1));
+  el.className='d '+(bad?'dn':'up');
+}
+function draw(){
+  if(!cur)return;const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const edges=[0,.5,1,1.5,2,3,5,10,1e9],lab=['<.5×','.5×','1×','1.5×','2×','3×','5×','10×+'];
+  const cnt=new Array(edges.length-1).fill(0);
+  for(const v of cur.arr){for(let j=0;j<cnt.length;j++){if(v<edges[j+1]){cnt[j]++;break}}}
+  const pad={l:4,r:4,t:22,b:24},bw=(W-pad.l-pad.r)/cnt.length,mx=Math.max(...cnt)/N,ih=H-pad.t-pad.b;let g='';
+  cnt.forEach((c,j)=>{const f=c/N,h=mx?f/mx*ih:0,x=pad.l+j*bw,y=pad.t+ih-h;
+    g+=`<rect x="${x+3}" y="${y}" width="${Math.max(1,bw-6)}" height="${h}" rx="4" fill="${j<2?'#ff7a1a':'#4fb3e8'}"/>`;
+    if(f>=.01)g+=`<text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="600" fill="#10223a">${Math.round(f*100)}%</text>`;
+    g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#5b6c80">${lab[j]}</text>`});
+  s.innerHTML=g;
+}
+function read(){return{fail:+$('fail').value,dil:+$('dil').value,ex:+$('ex').value,half:$('half').checked,fra:$('fra').checked,mod:$('mod').checked}}
+function say(p,m){
+  const a=[`Typical result <b>${fmt(m.med)}</b>, average <b>${fmt(m.avg)}</b>, and a <b>${Math.round(m.loss*100)}%</b> chance we get back less than $1M.`];
+  if(p.half)a.push('Even with every company half as likely to succeed, staged payments cap our early loss at $510K.');
+  if(p.fra)a.push('If the regulator says no, we never pay Blaze and never send IGNOT\'s second $100K: $175K stays in the fund.');
+  if(p.mod)a.push('Without Modeeri, IGNOT and Finalyze carry the fund. That is why they are our next two cheques.');
+  if(p.dil>50)a.push('Heavier dilution is exactly why we hold a $215K reserve to top up the winners.');
+  if(p.ex<100)a.push('Our exits are already modest: 2.3–8.5× each founder\'s own 2031 sales.');
+  if(p.fail>0&&!p.half)a.push(`With every failure rate ${p.fail} points higher, the most we can lose early is still $510K.`);
+  if(a.length===1)a.push('Modeeri alone, in a modest sale, pays back the whole fund twice.');
+  $('say').innerHTML=a.join(' ');
+  $('headline').textContent=m.med>=2?'Break our assumptions. The fund still holds.':m.med>=1?'Under this stress, a typical fund still pays back.':'Our bad case, and how we limit it.';
+}
+function cos(p){
+  const keep=1-p.dil/100,em=p.ex/100;
+  $('cos').innerHTML=CO.map(c=>{const off=(p.mod&&c.n==='Modeeri')||(p.fra&&(c.n==='Blaze'||c.n==='IGNOT'));
+    const v=off?0:c.b*c.s*keep*em;
+    return `<div class="co${off?' off':''}"><span class="n">${c.n}</span><span class="v">${off?'$0':'$'+v.toFixed(2)+'M'}</span><span class="s">$${c.c}K in · ${(c.s*keep*100).toFixed(1)}% at exit</span><span class="m">${off?'blocked':(v*1e3/c.c).toFixed(1)+'× back'}</span><span class="bar"><i style="width:${Math.min(100,v/2.5*100)}%"></i></span></div>`}).join('');
+}
+function mark(){const p=read();document.querySelectorAll('#presets button').forEach((b,i)=>{const v=PRE[i].v;b.setAttribute('aria-pressed',String(Object.keys(v).every(k=>v[k]===p[k])))})}
+function update(){
+  const p=read();$('vFail').textContent='+'+p.fail+' pts';$('vDil').textContent=p.dil+'%';$('vEx').textContent=p.ex+'%';
+  cur=sim(p);
+  $('kMed').textContent=fmt(cur.med);$('kMed').className='num'+(cur.med<1?' bad':'');
+  $('kAvg').textContent=fmt(cur.avg);$('kLoss').textContent=Math.round(cur.loss*100)+'%';$('kLoss').className='num'+(cur.loss>BASE.loss+.005?' bad':'');
+  delta($('dMed'),cur.med,BASE.med,false,false);delta($('dAvg'),cur.avg,BASE.avg,false,false);delta($('dLoss'),cur.loss,BASE.loss,true,true);
+  draw();say(p,cur);cos(p);mark();
+}
+function set(v){$('fail').value=v.fail;$('dil').value=v.dil;$('ex').value=v.ex;$('half').checked=v.half;$('fra').checked=v.fra;$('mod').checked=v.mod;update()}
+$('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.k}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b){set(PRE[+b.dataset.i].v);b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}});
+['fail','dil','ex'].forEach(id=>$(id).addEventListener('input',update));
+['half','fra','mod'].forEach(id=>$(id).addEventListener('change',update));
+$('reset').addEventListener('click',()=>set(B));
+const ro=new ResizeObserver(draw);ro.observe($('svg'));
+update();
+}
+</script>
+</body>
+</html>
